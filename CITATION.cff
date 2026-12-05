@@ -9,6 +9,8 @@ repository-code: "https://github.com/dr-davismunene/ai-evaluation-samples"
 authors:
   - family-names: Munene
     given-names: Davis
+    affiliation: "Kenyatta University"
+    orcid: "https://orcid.org/0009-0007-0111-4885"
 keywords:
   - AI evaluation
   - rubrics
