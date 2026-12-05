@@ -1,0 +1,8 @@
+{
+  "id": "01-incline-friction",
+  "score": 4,
+  "quantity": "acceleration (m/s^2)",
+  "reference": 3.2059,
+  "flawed": 6.605,
+  "rel_tol": 0.01
+}

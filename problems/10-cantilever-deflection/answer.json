@@ -1,0 +1,8 @@
+{
+  "id": "10-cantilever-deflection",
+  "score": 2,
+  "quantity": "tip deflection (mm)",
+  "reference": 7.8125,
+  "flawed": 31.25,
+  "rel_tol": 0.002
+}

@@ -1,0 +1,8 @@
+{
+  "id": "07-critically-damped-oscillator",
+  "score": 5,
+  "quantity": "x(1)",
+  "reference": 0.40601,
+  "flawed": 0.27067,
+  "rel_tol": 0.002
+}

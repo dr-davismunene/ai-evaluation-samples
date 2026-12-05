@@ -1,0 +1,8 @@
+{
+  "id": "08-bayes-diagnostic-test",
+  "score": 0,
+  "quantity": "P(D | +)",
+  "reference": 0.087558,
+  "flawed": 0.95,
+  "rel_tol": 0.002
+}

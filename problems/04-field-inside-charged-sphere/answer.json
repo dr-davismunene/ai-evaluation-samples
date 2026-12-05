@@ -1,0 +1,8 @@
+{
+  "id": "04-field-inside-charged-sphere",
+  "score": 0,
+  "quantity": "E (N/C)",
+  "reference": 2246.9,
+  "flawed": 17975.0,
+  "rel_tol": 0.005
+}

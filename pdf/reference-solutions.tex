@@ -1,0 +1,126 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{parskip}
+\title{AI Evaluation Samples: Reference Solutions}
+\author{Dr.\ Davis Munene}
+\date{December 2026}
+\begin{document}
+\maketitle
+Ten original problems in physics, mathematics, electrical and mechanical engineering, with full reference solutions and checks. Rubrics, model responses and graded evaluations are in the repository.
+\section*{1. Block sliding down a rough incline}
+\noindent\textit{Problem.} A 2.0 kg block is released from rest at the top of a ramp inclined at $30^\circ$ to the horizontal. The coefficient of kinetic friction between block and ramp is $\mu_k = 0.20$. The ramp is 3.0 m long. Take $g = 9.81\ \mathrm{m\,s^{-2}}$.
+
+(a) Find the acceleration of the block.
+(b) Find the time it takes to reach the bottom and its speed there.
+
+\noindent\textit{Solution.} Take $+x$ down the slope. Gravity contributes $mg\sin\theta$ down the slope; kinetic friction opposes the motion and acts up the slope with magnitude $\mu_k mg\cos\theta$.
+\begin{align}
+ma &= mg\sin\theta - \mu_k mg\cos\theta \;\Rightarrow\; a = g(\sin\theta-\mu_k\cos\theta)\\
+a &= 9.81\,(0.500-0.20\times 0.866) = 3.21~\mathrm{m\,s^{-2}}\\
+t &= \sqrt{2L/a} = \sqrt{2(3.0)/3.206} = 1.37~\mathrm{s}, \qquad v = at = 4.39~\mathrm{m\,s^{-1}}
+\end{align}
+Checks: the mass cancels; $\mu_k\to0$ gives $g\sin\theta=4.91~\mathrm{m\,s^{-2}}$; sliding requires $\tan\theta>\mu_k$ ($0.577>0.20$); the work--energy theorem gives the same $v$.
+
+\section*{2. Position uncertainty in the infinite square well}
+\noindent\textit{Problem.} A particle is in the ground state of a one-dimensional infinite square well of width $L$ (walls at $x = 0$ and $x = L$):
+
+$$\psi_1(x) = \sqrt{\tfrac{2}{L}}\,\sin\!\left(\tfrac{\pi x}{L}\right)$$
+
+Find $\langle x\rangle$, $\langle x^2\rangle$ and the position uncertainty $\Delta x$, as multiples of $L$.
+
+\noindent\textit{Solution.} By symmetry $\langle x\rangle = L/2$. With $\int_0^L x^2\sin^2(\pi x/L)\,dx = L^3\left(\tfrac16-\tfrac{1}{4\pi^2}\right)$,
+\begin{align}
+\langle x^2\rangle &= \frac{2}{L}\int_0^L x^2\sin^2\frac{\pi x}{L}\,dx = L^2\left(\frac13-\frac{1}{2\pi^2}\right)\\
+\Delta x &= \sqrt{\langle x^2\rangle-\langle x\rangle^2} = L\sqrt{\frac1{12}-\frac1{2\pi^2}} = 0.181\,L
+\end{align}
+Check: this is below the classical $L/\sqrt{12}=0.289\,L$, which is recovered as $n\to\infty$.
+
+\section*{3. Heat capacity of a two-level system}
+\noindent\textit{Problem.} $N$ independent particles each have two energy levels, $0$ and $\varepsilon$ (both non-degenerate), and are in equilibrium at temperature $T$.
+
+(a) Find the heat capacity $C(T)$.
+(b) Describe its behaviour as $T \to 0$ and $T \to \infty$.
+(c) Find the temperature of the maximum and the maximum value, numerically.
+
+\noindent\textit{Solution.} $Z=1+e^{-\beta\varepsilon}$, $\bar E=\varepsilon/(e^{\beta\varepsilon}+1)$. With $x=\varepsilon/k_BT$,
+\begin{equation}
+\frac{C}{Nk_B}=\frac{x^2e^{x}}{(1+e^{x})^2}
+\end{equation}
+$T\to0$: $C\approx Nk_Bx^2e^{-x}\to0$. $T\to\infty$: $C\approx Nk_Bx^2/4\to0$ (populations equalise, energy saturates at $N\varepsilon/2$).
+$dC/dx=0$ gives $x\tanh(x/2)=2$, so $x=2.40$: $k_BT_{\max}=0.417\,\varepsilon$, $C_{\max}=0.439\,Nk_B$ (Schottky anomaly).
+
+\section*{4. Electric field inside a uniformly charged sphere}
+\noindent\textit{Problem.} A solid insulating sphere of radius $R = 10.0$ cm carries a charge $Q = 5.0$ nC spread uniformly through its volume. Find the magnitude of the electric field at $r = 5.0$ cm from the centre. Use $k = 1/(4\pi\varepsilon_0) = 8.99\times10^9\ \mathrm{N\,m^2\,C^{-2}}$.
+
+\noindent\textit{Solution.} Gauss's law on a sphere of radius $r<R$ with $Q_{\rm enc}=Q r^3/R^3$:
+\begin{align}
+E\,4\pi r^2=\frac{Q r^3}{\varepsilon_0R^3}\;&\Rightarrow\;E=\frac{kQr}{R^3}\\
+E=\frac{(8.99\times10^9)(5.0\times10^{-9})(0.050)}{(0.100)^3}&=2.25\times10^3~\mathrm{N\,C^{-1}}
+\end{align}
+Check: linear in $r$, zero at the centre, equal to $kQ/R^2$ at $r=R$.
+
+\section*{5. Thin-film interference in a soap film}
+\noindent\textit{Problem.} A soap film ($n = 1.33$) is surrounded by air and viewed in reflected light at normal incidence. What is the smallest non-zero film thickness that gives a bright (constructive) reflection for light of vacuum wavelength 600 nm?
+
+\noindent\textit{Solution.} Half-wave shift at the air$\to$film surface only, so constructive reflection needs
+\begin{equation}
+2nt=\left(m+\tfrac12\right)\lambda \;\Rightarrow\; t_{\min}=\frac{\lambda}{4n}=\frac{600~\text{nm}}{4(1.33)}=113~\text{nm}
+\end{equation}
+Check: as $t\to0$ the reflection is dark, as seen just before a soap film bursts.
+
+\section*{6. Work in a reversible adiabatic expansion}
+\noindent\textit{Problem.} One mole of a monatomic ideal gas at 300 K expands reversibly and adiabatically until its volume has doubled. Find the final temperature and the work done by the gas. Use $R = 8.314\ \mathrm{J\,mol^{-1}\,K^{-1}}$.
+
+\noindent\textit{Solution.} \begin{align}
+T_2&=T_1(V_1/V_2)^{\gamma-1}=300\times2^{-2/3}=189~\mathrm K\\
+W_{\rm by}&=nC_V(T_1-T_2)=\tfrac32(8.314)(300-189.0)=1.38\times10^3~\mathrm J
+\end{align}
+Check: smaller than the isothermal work $nRT_1\ln2=1.73\times10^3~\mathrm J$.
+
+\section*{7. Critically damped oscillator}
+\noindent\textit{Problem.} Solve
+
+$$\ddot x + 4\dot x + 4x = 0, \qquad x(0) = 1,\ \dot x(0) = 0$$
+
+and evaluate $x(1)$.
+
+\noindent\textit{Solution.} $r^2+4r+4=0$ gives $r=-2$ (repeated), so $x=(A+Bt)e^{-2t}$.
+\begin{align}
+x(0)=A=1,\qquad \dot x=(B-2A-2Bt)e^{-2t}\;\Rightarrow\;\dot x(0)=B-2A=0\;\Rightarrow\;B=2\\
+x(t)=(1+2t)e^{-2t},\qquad x(1)=3e^{-2}=0.406
+\end{align}
+Check: $\ddot x+4\dot x+4x=(8t-4-16t+4+8t)e^{-2t}=0$.
+
+\section*{8. Positive predictive value}
+\noindent\textit{Problem.} A condition affects 1% of a population. A screening test detects it in 95% of people who have it (sensitivity) and correctly returns negative for 90% of people who do not (specificity). A randomly chosen person tests positive. What is the probability that they have the condition?
+
+\noindent\textit{Solution.} \begin{equation}
+P(D\mid+)=\frac{0.95\times0.01}{0.95\times0.01+0.10\times0.99}=\frac{0.0095}{0.1085}=0.0876
+\end{equation}
+Count check (10\,000 people): 95 true positives, 990 false positives, $95/1085=8.8\%$.
+
+\section*{9. RC low-pass filter}
+\noindent\textit{Problem.} A first-order RC low-pass filter has $R = 1.0\ \mathrm{k\Omega}$ and $C = 100$ nF, with the output taken across the capacitor and no load.
+
+(a) Find the cut-off frequency in hertz.
+(b) Find the gain $|V_{\text{out}}/V_{\text{in}}|$ at 10 kHz, as a ratio and in decibels.
+
+\noindent\textit{Solution.} $H(j\omega)=1/(1+j\omega RC)$; $\omega_c=1/RC=10^4~\mathrm{rad\,s^{-1}}$.
+\begin{align}
+f_c&=\frac1{2\pi RC}=1.59~\mathrm{kHz}\\
+|H(10~\mathrm{kHz})|&=\frac1{\sqrt{1+(10/1.592)^2}}=0.157=-16.1~\mathrm{dB}
+\end{align}
+Check: first-order roll-off, $-20\log_{10}6.28=-16.0$~dB.
+
+\section*{10. Tip deflection of a loaded cantilever}
+\noindent\textit{Problem.} A steel cantilever ($E = 200$ GPa) is 1.0 m long with a solid rectangular cross-section 20 mm wide and 40 mm deep. The 40 mm side is vertical. A vertical load of 500 N acts at the free end. Neglect self-weight. Find the tip deflection.
+
+\noindent\textit{Solution.} Depth in the load direction $h=40$~mm, width $b=20$~mm:
+\begin{align}
+I&=\frac{bh^3}{12}=\frac{(0.020)(0.040)^3}{12}=1.067\times10^{-7}~\mathrm{m^4}\\
+\delta&=\frac{PL^3}{3EI}=\frac{500}{3(200\times10^9)(1.067\times10^{-7})}=7.81~\mathrm{mm}
+\end{align}
+Check: weak-axis bending would give 31.3~mm; $\delta/L\approx1/128$.
+
+\end{document}

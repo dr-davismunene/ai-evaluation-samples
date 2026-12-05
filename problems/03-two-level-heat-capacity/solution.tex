@@ -1,0 +1,12 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\begin{document}
+\section*{3. Heat capacity of a two-level system}
+$Z=1+e^{-\beta\varepsilon}$, $\bar E=\varepsilon/(e^{\beta\varepsilon}+1)$. With $x=\varepsilon/k_BT$,
+\begin{equation}
+\frac{C}{Nk_B}=\frac{x^2e^{x}}{(1+e^{x})^2}
+\end{equation}
+$T\to0$: $C\approx Nk_Bx^2e^{-x}\to0$. $T\to\infty$: $C\approx Nk_Bx^2/4\to0$ (populations equalise, energy saturates at $N\varepsilon/2$).
+$dC/dx=0$ gives $x\tanh(x/2)=2$, so $x=2.40$: $k_BT_{\max}=0.417\,\varepsilon$, $C_{\max}=0.439\,Nk_B$ (Schottky anomaly).
+\end{document}

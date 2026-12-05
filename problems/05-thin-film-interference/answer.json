@@ -1,0 +1,8 @@
+{
+  "id": "05-thin-film-interference",
+  "score": 2,
+  "quantity": "t_min (nm)",
+  "reference": 112.78,
+  "flawed": 225.56,
+  "rel_tol": 0.005
+}

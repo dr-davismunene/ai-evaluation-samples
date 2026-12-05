@@ -1,0 +1,8 @@
+{
+  "id": "02-infinite-well-uncertainty",
+  "score": 1,
+  "quantity": "Delta x / L",
+  "reference": 0.18076,
+  "flawed": 0.28868,
+  "rel_tol": 0.005
+}

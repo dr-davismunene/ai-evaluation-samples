@@ -1,0 +1,12 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\begin{document}
+\section*{7. Critically damped oscillator}
+$r^2+4r+4=0$ gives $r=-2$ (repeated), so $x=(A+Bt)e^{-2t}$.
+\begin{align}
+x(0)=A=1,\qquad \dot x=(B-2A-2Bt)e^{-2t}\;\Rightarrow\;\dot x(0)=B-2A=0\;\Rightarrow\;B=2\\
+x(t)=(1+2t)e^{-2t},\qquad x(1)=3e^{-2}=0.406
+\end{align}
+Check: $\ddot x+4\dot x+4x=(8t-4-16t+4+8t)e^{-2t}=0$.
+\end{document}

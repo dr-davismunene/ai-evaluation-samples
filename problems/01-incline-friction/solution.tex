@@ -1,0 +1,13 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\begin{document}
+\section*{1. Block sliding down a rough incline}
+Take $+x$ down the slope. Gravity contributes $mg\sin\theta$ down the slope; kinetic friction opposes the motion and acts up the slope with magnitude $\mu_k mg\cos\theta$.
+\begin{align}
+ma &= mg\sin\theta - \mu_k mg\cos\theta \;\Rightarrow\; a = g(\sin\theta-\mu_k\cos\theta)\\
+a &= 9.81\,(0.500-0.20\times 0.866) = 3.21~\mathrm{m\,s^{-2}}\\
+t &= \sqrt{2L/a} = \sqrt{2(3.0)/3.206} = 1.37~\mathrm{s}, \qquad v = at = 4.39~\mathrm{m\,s^{-1}}
+\end{align}
+Checks: the mass cancels; $\mu_k\to0$ gives $g\sin\theta=4.91~\mathrm{m\,s^{-2}}$; sliding requires $\tan\theta>\mu_k$ ($0.577>0.20$); the work--energy theorem gives the same $v$.
+\end{document}

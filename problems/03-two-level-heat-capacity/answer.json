@@ -1,0 +1,8 @@
+{
+  "id": "03-two-level-heat-capacity",
+  "score": 5,
+  "quantity": "k T_peak / eps",
+  "reference": 0.41678,
+  "flawed": 1.0,
+  "rel_tol": 0.005
+}

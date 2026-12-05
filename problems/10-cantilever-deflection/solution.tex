@@ -1,0 +1,12 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\begin{document}
+\section*{10. Tip deflection of a loaded cantilever}
+Depth in the load direction $h=40$~mm, width $b=20$~mm:
+\begin{align}
+I&=\frac{bh^3}{12}=\frac{(0.020)(0.040)^3}{12}=1.067\times10^{-7}~\mathrm{m^4}\\
+\delta&=\frac{PL^3}{3EI}=\frac{500}{3(200\times10^9)(1.067\times10^{-7})}=7.81~\mathrm{mm}
+\end{align}
+Check: weak-axis bending would give 31.3~mm; $\delta/L\approx1/128$.
+\end{document}

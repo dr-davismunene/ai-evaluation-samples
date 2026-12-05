@@ -1,0 +1,12 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\begin{document}
+\section*{9. RC low-pass filter}
+$H(j\omega)=1/(1+j\omega RC)$; $\omega_c=1/RC=10^4~\mathrm{rad\,s^{-1}}$.
+\begin{align}
+f_c&=\frac1{2\pi RC}=1.59~\mathrm{kHz}\\
+|H(10~\mathrm{kHz})|&=\frac1{\sqrt{1+(10/1.592)^2}}=0.157=-16.1~\mathrm{dB}
+\end{align}
+Check: first-order roll-off, $-20\log_{10}6.28=-16.0$~dB.
+\end{document}

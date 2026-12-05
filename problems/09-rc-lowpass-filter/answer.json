@@ -1,0 +1,8 @@
+{
+  "id": "09-rc-lowpass-filter",
+  "score": 0,
+  "quantity": "gain at 10 kHz (ratio)",
+  "reference": 0.15718,
+  "flawed": 0.70711,
+  "rel_tol": 0.002
+}

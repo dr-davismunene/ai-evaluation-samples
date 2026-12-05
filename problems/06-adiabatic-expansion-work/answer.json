@@ -1,0 +1,8 @@
+{
+  "id": "06-adiabatic-expansion-work",
+  "score": 0,
+  "quantity": "work by gas (J)",
+  "reference": 1384.5,
+  "flawed": 1728.9,
+  "rel_tol": 0.005
+}

@@ -1,0 +1,12 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=2.5cm]{geometry}
+\begin{document}
+\section*{2. Position uncertainty in the infinite square well}
+By symmetry $\langle x\rangle = L/2$. With $\int_0^L x^2\sin^2(\pi x/L)\,dx = L^3\left(\tfrac16-\tfrac{1}{4\pi^2}\right)$,
+\begin{align}
+\langle x^2\rangle &= \frac{2}{L}\int_0^L x^2\sin^2\frac{\pi x}{L}\,dx = L^2\left(\frac13-\frac{1}{2\pi^2}\right)\\
+\Delta x &= \sqrt{\langle x^2\rangle-\langle x\rangle^2} = L\sqrt{\frac1{12}-\frac1{2\pi^2}} = 0.181\,L
+\end{align}
+Check: this is below the classical $L/\sqrt{12}=0.289\,L$, which is recovered as $n\to\infty$.
+\end{document}
