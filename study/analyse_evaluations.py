@@ -19,9 +19,11 @@ def parse(readme: Path):
     evaluation = readme.read_text().split("## 5. Evaluation")[1]
     criteria = [
         (name, int(awarded), int(points))
-        for _, name, awarded, points in re.findall(r"^\| (\d+) \| (.*?) \| (\d+) / (\d+) \|", evaluation, re.M)
+        for _, name, awarded, points in re.findall(
+            r"^\| (\d+) \| (.*?) \| (\d+) / (\d+) \|", evaluation, re.MULTILINE
+        )
     ]
-    tags = re.findall(r"^\| `([A-Z-]+)` \|", evaluation, re.M)
+    tags = re.findall(r"^\| `([A-Z-]+)` \|", evaluation, re.MULTILINE)
     return criteria, tags
 
 
@@ -33,12 +35,16 @@ def main():
         criteria, tags = parse(readme)
         score = sum(a for _, a, _ in criteria)
         first = next((i + 1 for i, (_, a, p) in enumerate(criteria) if a < p), None)
-        print(f"{readme.parent.name:34s} score {score:2d}/10  first lost {first} of {len(criteria)}  tags {', '.join(tags)}")
+        print(
+            f"{readme.parent.name:34s} score {score:2d}/10  first lost {first} of {len(criteria)}  tags {', '.join(tags)}"
+        )
         tag_counts.update(tags)
         all_criteria += criteria
         scores.append(score)
     full = sum(a == p for _, a, p in all_criteria)
-    print(f"\nmean score {sum(scores) / len(scores):.1f}; criteria {len(all_criteria)}, awarded in full {full}")
+    print(
+        f"\nmean score {sum(scores) / len(scores):.1f}; criteria {len(all_criteria)}, awarded in full {full}"
+    )
     print(f"tags assigned {sum(tag_counts.values())}, distinct {len(tag_counts)}")
     for tag, count in tag_counts.most_common():
         print(f"  {tag:24s} {count}")
