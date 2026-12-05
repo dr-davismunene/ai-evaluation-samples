@@ -1,0 +1,128 @@
+\subsection{Cut-off and attenuation of an RC low-pass
+filter}
+
+\subsubsection*{Problem}
+
+A first-order RC low-pass filter has \(R = 1.0\ \mathrm{k\Omega}\) and
+\(C = 100\) nF, with the output taken across the capacitor and no load.
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+  Find the cut-off frequency in hertz.
+\item
+  Find the gain \(|V_{\text{out}}/V_{\text{in}}|\) at 10 kHz, as a ratio
+  and in decibels.
+\end{enumerate}
+
+\subsubsection*{Reference solution}
+
+The transfer function is \(H(j\omega) = 1/(1 + j\omega RC)\), so
+\(|H| = 1/\sqrt{2}\) when \(\omega RC = 1\).
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\tightlist
+\item
+  \(\omega_c = 1/RC = 1/(10^3\times10^{-7}) = 1.0\times10^4\ \mathrm{rad\,s^{-1}}\),
+  and
+\end{enumerate}
+
+\[f_c = \frac{1}{2\pi RC} = 1.59\ \mathrm{kHz}\]
+
+\begin{enumerate}
+\def\labelenumi{(\alph{enumi})}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  \[|H(f)| = \frac{1}{\sqrt{1 + (f/f_c)^2}} = \frac{1}{\sqrt{1 + (10/1.592)^2}} = 0.157, \qquad 20\log_{10}0.157 = -16.1\ \mathrm{dB}\]
+\end{enumerate}
+
+\textbf{Check.} 10 kHz is about 6.3 times \(f_c\), so well above cut-off
+a first-order filter rolls off at about \(-20\) dB per decade:
+\(-20\log_{10}6.28 = -16.0\) dB, consistent.
+
+\subsubsection*{Grading rubric (10
+points)}
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+\# & Criterion & Points \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Correct transfer function for output across C & 2 \\
+2 & Distinguishes ω\_c = 1/RC (rad/s) from f\_c = 1/(2πRC) (Hz) & 3 \\
+3 & f\_c ≈ 1.59 kHz & 1 \\
+4 & Gain magnitude at 10 kHz ≈ 0.157 & 2 \\
+5 & −16.1 dB, with a roll-off or asymptote check & 2 \\
+\end{longtable}
+
+\subsubsection*{Model response under
+review}
+
+The cut-off frequency is
+\(f_c = 1/RC = 1/(1000\times100\times10^{-9}) = 10\ \mathrm{kHz}\).
+
+At 10 kHz we are exactly at cut-off, so the gain is
+\(1/\sqrt2 = 0.707\), which is \(-3\) dB.
+
+\subsubsection*{Evaluation}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.06}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.80}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.14}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\#
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Criterion
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Awarded
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Correct transfer function for output across C & 0 / 2 \\
+2 & Distinguishes ω\_c = 1/RC (rad/s) from f\_c = 1/(2πRC) (Hz) & 0 /
+3 \\
+3 & f\_c ≈ 1.59 kHz & 0 / 1 \\
+4 & Gain magnitude at 10 kHz ≈ 0.157 & 0 / 2 \\
+5 & −16.1 dB, with a roll-off or asymptote check & 0 / 2 \\
+\end{longtable}
+
+\textbf{Score: 0 / 10}
+
+\textbf{Errors found}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.30}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.70}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Tag
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Explanation
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{UNITS} & 1/RC is the angular cut-off in rad/s (10⁴ rad/s), not a
+frequency in hertz. The 2π factor is dropped, overstating f\_c by 6.3
+times. \\
+\texttt{PROPAGATION} & Because of the wrong f\_c, the response claims 10
+kHz is at cut-off and reports −3 dB instead of −16.1 dB. \\
+\texttt{PLAUSIBLE-BUT-WRONG} & −3 dB at cut-off is a correct fact
+applied at the wrong frequency, so the answer sounds authoritative. \\
+\end{longtable}
+
+\textbf{Verdict.} Incorrect. A rad/s versus Hz confusion moves the
+cut-off by a factor of 2π and makes the attenuation wrong by 13 dB.
+
+\textbf{Feedback to the model.} 1/RC = 10⁴ rad/s, so f\_c = 1/(2πRC) =
+1.59 kHz. At 10 kHz the gain is 1/√(1 + 6.28²) = 0.157, or −16.1 dB.

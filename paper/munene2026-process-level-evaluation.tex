@@ -1,0 +1,496 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,longtable,array,calc}
+\usepackage{graphicx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{newunicodechar}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=black,citecolor={blue!50!black},urlcolor={blue!50!black}]{hyperref}
+\setlist{itemsep=2pt,topsep=4pt}
+\emergencystretch=3em
+\def\UrlBreaks{\do\/\do-\do.}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,frame=single,framerule=0.3pt,rulecolor=\color{black!30},xleftmargin=4pt,xrightmargin=4pt}
+% Unicode symbols used in the sample texts
+\newunicodechar{²}{\ensuremath{^{2}}}\newunicodechar{³}{\ensuremath{^{3}}}\newunicodechar{⁴}{\ensuremath{^{4}}}
+\newunicodechar{⁷}{\ensuremath{^{7}}}\newunicodechar{⁻}{\ensuremath{^{-}}}\newunicodechar{ˣ}{\ensuremath{^{x}}}
+\newunicodechar{₁}{\ensuremath{_{1}}}\newunicodechar{₂}{\ensuremath{_{2}}}\newunicodechar{½}{\ensuremath{\tfrac12}}
+\newunicodechar{×}{\ensuremath{\times}}\newunicodechar{Δ}{\ensuremath{\Delta}}\newunicodechar{γ}{\ensuremath{\gamma}}
+\newunicodechar{δ}{\ensuremath{\delta}}\newunicodechar{ε}{\ensuremath{\varepsilon}}\newunicodechar{θ}{\ensuremath{\theta}}
+\newunicodechar{λ}{\ensuremath{\lambda}}\newunicodechar{μ}{\ensuremath{\mu}}\newunicodechar{π}{\ensuremath{\pi}}
+\newunicodechar{ψ}{\ensuremath{\psi}}\newunicodechar{ω}{\ensuremath{\omega}}\newunicodechar{ẋ}{\ensuremath{\dot x}}
+\newunicodechar{→}{\ensuremath{\to}}\newunicodechar{−}{\ensuremath{-}}\newunicodechar{√}{\ensuremath{\surd}}
+\newunicodechar{≈}{\ensuremath{\approx}}\newunicodechar{⟨}{\ensuremath{\langle}}\newunicodechar{⟩}{\ensuremath{\rangle}}
+
+\title{\Large\bfseries Process-Level Evaluation of Model Responses to Expert Physics, Mathematics and Engineering Problems: A Verified-Reference Rubric Protocol, an Error Taxonomy, and Ten Annotated Samples}
+\author{%
+  \textbf{Davis Munene}\\[2pt]
+  Department of Physics, Kenyatta University, Nairobi, Kenya\\
+  ORCID: \href{https://orcid.org/0009-0007-0111-4885}{0009-0007-0111-4885}\quad
+  Correspondence: \href{mailto:davismunenem@gmail.com}{davismunenem@gmail.com}}
+\date{Preprint, December 2026 \quad$\cdot$\quad Not peer reviewed}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent\textbf{Background.} Language models are increasingly trained and evaluated on technical problems, yet most evaluation checks only the final answer. Work on process supervision shows that feedback on each reasoning step produces more reliable models than feedback on outcomes alone, but such feedback is only as good as the reference solutions and rubrics behind it.
+\textbf{Methods.} This paper describes a protocol for expert evaluation of model responses in physics, mathematics and engineering. It has four parts: (i) original problems with reference solutions that are derived symbolically and checked by units, limiting cases and an independent route; (ii) automated recomputation of every reference answer in code, held in a test suite; (iii) analytic ten-point rubrics that weight the decisive reasoning step most heavily, reserve a point for a sanity check, and carry method marks forward; and (iv) a sixteen-label error taxonomy with decision rules. The protocol is demonstrated on ten original problems spanning classical, quantum and statistical mechanics, electromagnetism, optics, thermodynamics, differential equations, probability, and electrical and mechanical engineering, each paired with a constructed flawed response.
+\textbf{Results.} All ten reference answers agree with independent recomputation within stated tolerances, and the 52-test suite passes on three Python versions. Outcome-only grading assigns zero to all ten flawed responses and cannot tell them apart; the rubric assigns scores from 0 to 5 (mean 1.9) and locates the first failed step, which fell on the first or second criterion in seven of ten samples. The 27 assigned error tags used all sixteen labels; \texttt{CONCEPT} (5 samples) and \texttt{PLAUSIBLE-BUT-WRONG} (4 samples) were most frequent.
+\textbf{Conclusions.} Verified references, step-weighted rubrics and a shared error vocabulary make expert evaluation reproducible and informative at the level of individual reasoning steps. The problems, rubrics, evaluations and verification code are released openly under CC BY 4.0 and MIT licences for reuse in evaluation, training and teaching.
+\end{abstract}
+
+\noindent\textbf{Keywords:} large language models; evaluation; process supervision; grading rubrics; error taxonomy; physics problem solving; reference solutions; reproducibility.
+
+\medskip
+\noindent\textbf{Data and code:} \href{https://doi.org/10.5281/zenodo.24863541}{doi:10.5281/zenodo.24863541};\\ source repository \url{https://github.com/dr-davismunene/ai-evaluation-samples}.
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Introduction}
+
+Large language models (LLMs) now attempt problems that once required trained specialists. Benchmarks have followed this progress upward in difficulty: from competition mathematics in MATH \cite{hendrycks2021math}, to college-level science problems in SciBench \cite{wang2024scibench}, to graduate-level questions written to resist web search in GPQA \cite{rein2024gpqa}, and to the expert-written questions of Humanity's Last Exam \cite{phan2025hle}. These benchmarks share a design choice that makes them scalable: an answer is scored by comparing a final value or choice with a key.
+
+Final-answer scoring has a known blind spot. A response can reach the right number by an invalid argument, or the wrong number by an argument that is almost entirely sound. Studies of supervision for mathematical reasoning make the consequence concrete. Uesato et al.\ \cite{uesato2022process} compared outcome-based and process-based feedback on grade-school word problems and found that, while outcome supervision gave similar final-answer error rates, process-based feedback was needed to obtain correct reasoning steps. Lightman et al.\ \cite{lightman2024verify} extended the comparison to the harder MATH dataset and found that process supervision trained substantially more reliable reward models, releasing 800,000 step-level human labels. In parallel, reinforcement learning from human feedback \cite{ouyang2022instructgpt} and the use of strong models as judges \cite{zheng2023judge,kim2024prometheus} have made human or model judgement of responses central to how models are trained and compared.
+
+Each of these approaches depends on expert judgements that are themselves correct and consistent. A step label is only useful if the labeller knows the right step; a rubric is only fair if the reference it encodes is right; an error description only transfers between graders if they share a vocabulary. In physics and engineering these conditions are not automatic. Reference solutions in textbooks and problem banks contain errors, numerical answers depend on stated assumptions, and many tempting mistakes---a familiar formula applied outside its range, a correct fact used at the wrong point---produce answers of the right order of magnitude.
+
+This paper makes four contributions:
+\begin{enumerate}
+\item A protocol for writing expert problems whose reference answers are verified twice: by the author through units, limits and an independent route, and by code that recomputes each answer from first principles and fails a test if the written value disagrees (Section~\ref{sec:protocol}).
+\item A rubric design for process-level grading that concentrates credit on the decisive reasoning step, reserves credit for a sanity check, and states an explicit carry-forward rule for propagated errors (Section~\ref{sec:rubric}).
+\item A sixteen-label error taxonomy with decision rules for ambiguous cases, designed to describe failures in physical and mathematical reasoning rather than in language (Section~\ref{sec:taxonomy}).
+\item Ten fully annotated samples across ten subject areas, with analysis of what process-level grading reveals that outcome grading does not (Sections~\ref{sec:samples}--\ref{sec:results} and Appendix~\ref{app:samples}), released with all code and data.
+\end{enumerate}
+
+The flawed responses in this study were written by the author to exhibit realistic failure modes; they are not outputs of any particular model. The results therefore characterise the protocol and the samples, not the performance of any system. Section~\ref{sec:limitations} discusses what this does and does not allow one to conclude.
+
+%=====================================================================
+\section{Background and related work}\label{sec:related}
+
+\subsection{Benchmarks for scientific and mathematical reasoning}
+MATH contains 12,500 competition problems, each with a full step-by-step solution, and introduced the practice of extracting a boxed final answer for automatic comparison \cite{hendrycks2021math}. SciBench assembled collegiate problems from mathematics, chemistry and physics and reported that the best model of its time scored about 43\% \cite{wang2024scibench}; it also asked models to categorise their own errors against a set of skills. GPQA comprises 448 multiple-choice questions in biology, physics and chemistry on which domain experts reach 65\% and skilled non-experts with web access 34\% \cite{rein2024gpqa}. Humanity's Last Exam gathers questions from subject experts worldwide, each with an unambiguous, verifiable answer \cite{phan2025hle}. These datasets are designed for scale and automatic scoring. The present work is complementary: it is concerned with how an expert grades a single free-form response in depth, and with how the reference used for that grading is made trustworthy.
+
+\subsection{Outcome versus process supervision}
+Uesato et al.\ \cite{uesato2022process} defined outcome-based approaches as those that supervise the final result and process-based approaches as those that supervise each reasoning step, and showed on GSM8K that reasoning errors among final-answer-correct solutions fell sharply only with process-based feedback or reward models that imitate it. Lightman et al.\ \cite{lightman2024verify} found process supervision superior on MATH and noted a practical choice that the present protocol shares: labellers judged steps only up to the first incorrect one. ProcessBench \cite{zheng2025processbench} measures how well models locate the earliest erroneous step in competition-level solutions, and found that on harder problems many solutions with a correct final answer still contain process errors. A rubric is a structured form of process supervision in which the steps are fixed in advance by an expert rather than read from each response; Section~\ref{sec:results} reports where the first failed criterion fell in each sample.
+
+\subsection{Human feedback and model judges}
+InstructGPT used rankings of model outputs by human labellers to fine-tune GPT-3 with reinforcement learning \cite{ouyang2022instructgpt}. Zheng et al.\ \cite{zheng2023judge} showed that a strong model acting as a judge agreed with human preferences more than 80\% of the time, about the level of agreement between humans, while documenting position, verbosity and self-enhancement biases. Kim et al.\ \cite{kim2024prometheus} trained an open evaluator model, Prometheus, to grade responses against user-supplied score rubrics and reference answers, and found that supplying these reference materials was what allowed it to approach GPT-4 as an evaluator. That finding motivates the emphasis here on getting references and rubrics right: they are inputs that both human and model graders rely on.
+
+\subsection{Rubrics in educational assessment}
+Brookhart and Chen \cite{brookhart2015rubrics} reviewed studies of descriptive rubrics and concluded that rubrics can improve the reliability of scoring, particularly when they are analytic, topic-specific and accompanied by exemplars and rater training. Brookhart \cite{brookhart2018criteria} argues that the choice of criteria appropriate to the purpose of an assessment is the key to an effective rubric---here, criteria that target the decisive reasoning step. Panadero and Jonsson \cite{panadero2020rubrics} examined published criticisms of rubrics and found that the empirical evidence behind them was, with few exceptions, neither direct nor strong. On feedback, a meta-analysis of 435 studies by Wisniewski, Zierer and Hattie \cite{wisniewski2020feedback} found a medium average effect on learning, strongly moderated by the information content of the feedback---a reason for the specific, corrective feedback that closes each evaluation here. Reliability between raters is conventionally summarised by agreement statistics such as Cohen's $\kappa$.
+
+\subsection{AI and the assessment of physics problem solving}
+Kortemeyer \cite{kortemeyer2023pass} graded ChatGPT's work on the assessments of a calculus-based introductory physics course as a human's would be graded, and found it would narrowly pass while showing many of the preconceptions and errors of a beginning learner. In a follow-up feasibility study \cite{kortemeyer2023grading}, he used GPT-4 to grade handwritten student derivations and proposed a workflow in which the model provides feedback and pre-sorts solutions for human graders. Chen and Wan \cite{chen2025grading} used GPT-4o to assign partial credit to students' written explanations in introductory physics against a rubric, and reached agreement with human graders comparable to that between two humans when rubric items were annotated with explanations targeting the model's initial errors. Those studies use models as solvers or graders of student work; the present work addresses the expert side of the loop---constructing verified references and rubrics against which either students or models can be graded.
+
+%=====================================================================
+\section{Protocol}\label{sec:protocol}
+
+Figure~\ref{fig:pipeline} summarises the protocol. Each stage produces an artefact that is stored in the repository and checked automatically where possible.
+
+\begin{figure}[ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{ccccccccc}
+\fbox{\parbox{2.1cm}{\centering Problem\\ \footnotesize data, assumptions}} & $\rightarrow$ &
+\fbox{\parbox{2.3cm}{\centering Reference\\ \footnotesize derivation + 3 checks}} & $\rightarrow$ &
+\fbox{\parbox{2.3cm}{\centering Recomputation\\ \footnotesize code + tests}} & $\rightarrow$ &
+\fbox{\parbox{2.0cm}{\centering Rubric\\ \footnotesize 10 points}} & $\rightarrow$ &
+\fbox{\parbox{2.2cm}{\centering Evaluation\\ \footnotesize scores, tags, feedback}}
+\end{tabular}}
+\caption{Stages of the protocol. The recomputation stage is independent of the written solution: it encodes the physics again in code, so an error must be made twice, in the same way, to pass.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Problem authoring}
+Problems are original and self-contained. Every numerical value, assumption and idealisation needed to reach a unique answer is stated (for example, normal incidence, an unloaded filter, a point load at the tip). The criteria applied when writing a problem are:
+\begin{itemize}
+\item \textbf{A single defensible answer.} If two readings are possible, the statement is revised until one is excluded.
+\item \textbf{A decisive step.} The problem should hinge on one step that a capable solver must get right and that a superficial solver is likely to miss: the direction of friction, the enclosed charge, the reflection phase shift, the base rate.
+\item \textbf{A tempting wrong route.} There should exist a plausible approach that produces a reasonable-looking but wrong answer, so that the problem discriminates between understanding and pattern matching.
+\item \textbf{Checkability.} The answer should admit at least one independent check.
+\end{itemize}
+
+\subsection{Reference solutions and triple checking}
+The reference solution is derived symbolically before numbers are substituted, which exposes the dependence on each parameter and allows limits to be taken. The result is then checked in at least one, and where possible all three, of the following ways:
+\begin{enumerate}
+\item \textbf{Units.} Dimensional consistency of the symbolic result.
+\item \textbf{Limiting cases.} Behaviour as a parameter goes to zero or infinity, or reduction to a known special case (for example, $\mu_k\to0$ for a frictionless incline).
+\item \textbf{An independent route.} A second derivation that does not share the first's critical step, such as the work--energy theorem in place of Newton's second law, or counts of a hypothetical population in place of Bayes' theorem.
+\end{enumerate}
+
+\subsection{Independent recomputation in code}
+Each reference value is recorded in a small machine-readable file:
+\begin{lstlisting}
+{ "id": "01-incline-friction", "score": 4,
+  "quantity": "acceleration (m/s^2)",
+  "reference": 3.2059, "flawed": 6.605, "rel_tol": 0.01 }
+\end{lstlisting}
+A separate module recomputes the same quantity from first principles. For example, the two-level heat-capacity peak is found by bisection on the stationarity condition $x\tanh(x/2)=2$ rather than copied from the text. The test suite asserts, for every sample, that
+\begin{enumerate}
+\item the recorded reference agrees with the recomputation within the stated relative tolerance;
+\item the recorded flawed value lies outside ten times that tolerance, so that a flawed response cannot be accidentally correct;
+\item the rubric criteria sum to exactly ten points, and the awarded points are consistent with the recorded score;
+\item each sample contains all required parts and a standalone \LaTeX{} solution.
+\end{enumerate}
+The suite of 52 tests runs in continuous integration on Python 3.10, 3.11 and 3.12. The point of recomputation is separation of concerns: the claim ``this answer is correct'' is not left to the person who wrote it.
+
+%=====================================================================
+\section{Rubric design}\label{sec:rubric}
+
+\subsection{Structure}
+Each rubric allocates ten points across five to seven criteria. Analytic rubrics with separate criteria were chosen over holistic scores because the literature on rubrics associates analytic, topic-specific criteria with more reliable scoring \cite{brookhart2015rubrics,panadero2020rubrics}, and because separate criteria localise the failure, which is what process supervision needs \cite{uesato2022process,lightman2024verify}. Across the ten samples there are 54 criteria.
+
+\subsection{Weighting principles}
+\begin{enumerate}
+\item \textbf{The decisive step carries the most weight.} The criterion that distinguishes understanding from imitation receives two or three points; arithmetic receives one. In the RC filter problem, distinguishing the angular cut-off $\omega_c=1/RC$ from the frequency $f_c=1/(2\pi RC)$ is worth three points, while computing $f_c$ is worth one.
+\item \textbf{A point is reserved for checking.} Every rubric includes a criterion for a sanity check: a limit, an energy balance, a reasonableness test. This rewards the behaviour that makes solvers reliable rather than lucky.
+\item \textbf{Units are part of correctness.} A numerical answer earns its point only with correct units.
+\end{enumerate}
+
+\subsection{The carry-forward rule}
+Let criteria $c_1,\dots,c_k$ with maximum points $p_i$ be ordered as they occur in a solution. A response earns $a_i\in\{0,\dots,p_i\}$ on each. If an error at criterion $c_j$ produces a wrong intermediate value, a later criterion $c_i$ ($i>j$) whose \emph{method} is correctly applied to that wrong value still earns its method points, and the propagated error is tagged \texttt{PROPAGATION} rather than penalised again. Criteria that require the \emph{correct value} (a final number) are not awarded. The total score is $S=\sum_i a_i$. In sample~01 this rule awards two points for correct kinematics applied to an acceleration that was wrong because of a sign error in friction; without it the response would score two instead of four, and the grade would not reflect that the kinematics was understood.
+
+\subsection{Verdict and feedback}
+Each evaluation ends with a one-line verdict (correct, partially correct, or incorrect, with the score) and corrective feedback. Because the effect of feedback depends strongly on its information content \cite{wisniewski2020feedback}, the feedback states what the correct step is and how to recover the right answer, rather than only that the answer is wrong. This makes the evaluation usable as a training signal or as student feedback.
+
+%=====================================================================
+\section{Error taxonomy}\label{sec:taxonomy}
+
+\subsection{Labels}
+Table~\ref{tab:taxonomy} lists the sixteen labels. They describe failures of physical and mathematical reasoning and are grouped informally into four families: \emph{principle} errors (\texttt{CONCEPT}, \texttt{WRONG-MODEL}, \texttt{MISSING-PHYSICS}, \texttt{BASE-RATE-NEGLECT}), \emph{execution} errors (\texttt{SIGN}, \texttt{ALGEBRA}, \texttt{UNITS}, \texttt{GEOMETRY}), \emph{verification} failures (\texttt{LIMIT}, \texttt{UNVERIFIED}, \texttt{INTERNAL-INCONSISTENCY}), and \emph{presentation of reasoning} failures (\texttt{PLAUSIBLE-BUT-WRONG}, \texttt{FALSE-CONFIDENCE}, \texttt{HEURISTIC-AS-RESULT}, \texttt{MISSING-JUSTIFICATION}), together with \texttt{PROPAGATION} for consequential errors.
+
+\begin{table}[ht]
+\centering\small
+\caption{Error taxonomy.}
+\label{tab:taxonomy}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+Family & Tag & Meaning \\
+\midrule
+Principle & \texttt{CONCEPT} & Wrong physical or mathematical principle \\
+ & \texttt{WRONG-MODEL} & Uses a formula for a different situation \\
+ & \texttt{MISSING-PHYSICS} & Omits an effect the problem requires \\
+ & \texttt{BASE-RATE-NEGLECT} & Ignores the prior probability \\
+Execution & \texttt{SIGN} & Sign or direction error \\
+ & \texttt{ALGEBRA} & Algebra or calculus slip \\
+ & \texttt{UNITS} & Unit or dimension error \\
+ & \texttt{GEOMETRY} & Wrong geometry or orientation \\
+Verification & \texttt{LIMIT} & Fails an obvious limiting case or physical bound \\
+ & \texttt{UNVERIFIED} & Answer not checked against the given conditions \\
+ & \texttt{INTERNAL-INCONSISTENCY} & Contradicts its own earlier working \\
+Presentation & \texttt{PLAUSIBLE-BUT-WRONG} & Familiar-looking result that does not answer this problem \\
+ & \texttt{FALSE-CONFIDENCE} & Unjustified certainty or appeal to authority \\
+ & \texttt{HEURISTIC-AS-RESULT} & Rule of thumb presented as a derived result \\
+ & \texttt{MISSING-JUSTIFICATION} & Key step asserted without argument \\
+Consequence & \texttt{PROPAGATION} & Correct method applied to an earlier wrong value \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Decision rules}
+Several labels can plausibly describe the same mistake. The following rules were applied so that the same error receives the same tag:
+\begin{enumerate}
+\item \textbf{One error, one root tag.} Each distinct error receives exactly one tag describing its root cause; its downstream consequences receive \texttt{PROPAGATION}.
+\item \textbf{\texttt{WRONG-MODEL} versus \texttt{CONCEPT}.} \texttt{WRONG-MODEL} is used when a correct formula for a \emph{different} situation is applied (an isothermal result for an adiabatic process). \texttt{CONCEPT} is used when the principle itself is misunderstood (equipartition applied to a bounded spectrum).
+\item \textbf{\texttt{PLAUSIBLE-BUT-WRONG} is additive.} It is assigned in addition to the root tag when the wrong result is one an expert would recognise as familiar or standard, because such errors are the ones most likely to pass a cursory check.
+\item \textbf{\texttt{FALSE-CONFIDENCE} requires a claim of certainty.} It is used only when the response asserts certainty or authority (``it is well known'', ``clearly'') in place of argument, not merely when it is wrong.
+\item \textbf{Verification tags are assigned when a check was available and not done or done wrongly.} \texttt{LIMIT} when a stated or implied limit is violated; \texttt{UNVERIFIED} when the answer was never substituted back into the given conditions; \texttt{INTERNAL-INCONSISTENCY} when two statements in the response contradict each other.
+\end{enumerate}
+
+%=====================================================================
+\section{Samples}\label{sec:samples}
+
+The ten problems cover one area each (Table~\ref{tab:samples}). They are pitched at second- to fourth-year university level. Every sample contains the problem, the reference solution, the rubric, a constructed flawed response, and the evaluation; all ten are reproduced in full in Appendix~\ref{app:samples}.
+
+\begin{table}[ht]
+\centering\small
+\caption{The ten samples, the decisive step each tests, and the failure built into the flawed response.}
+\label{tab:samples}
+\begin{tabularx}{\linewidth}{@{}rlXX@{}}
+\toprule
+\# & Area & Decisive step & Failure in the flawed response \\
+\midrule
+01 & Classical mechanics & Friction opposes motion & Friction added down the slope \\
+02 & Quantum mechanics & $\langle x^2\rangle$ from $|\psi_1|^2$ & Classical uniform distribution used \\
+03 & Statistical mechanics & Bounded spectrum: $C\to0$ at high $T$ & Equipartition limit; heuristic peak \\
+04 & Electromagnetism & Enclosed charge $\propto r^3$ & Point-charge field used inside \\
+05 & Optics & One half-wave reflection phase shift & Phase shift omitted \\
+06 & Thermodynamics & $TV^{\gamma-1}$ constant & Isothermal work used \\
+07 & Differential equations & Product rule on $(A+Bt)e^{-2t}$ & Derivative slip; no check \\
+08 & Probability & Bayes with base rate & Sensitivity reported as the answer \\
+09 & Electrical engineering & $\omega_c$ versus $f_c$ & $2\pi$ dropped \\
+10 & Mechanical engineering & Bending axis of the section & Axes swapped in $I=bh^3/12$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Worked example: a two-level system}
+For $N$ independent particles with non-degenerate levels $0$ and $\varepsilon$ in equilibrium at temperature $T$, the single-particle partition function is $Z=1+e^{-\varepsilon/k_BT}$. With $x=\varepsilon/k_BT$ the heat capacity is
+\begin{equation}
+\frac{C}{Nk_B}=\frac{x^2e^{x}}{(1+e^{x})^2}.
+\end{equation}
+As $T\to0$, $C\approx Nk_Bx^2e^{-x}\to0$; as $T\to\infty$, $C\approx Nk_Bx^2/4\to0$, because both levels become equally occupied and the energy saturates at $N\varepsilon/2$. Setting $dC/dx=0$ gives $x\tanh(x/2)=2$, so $x=2.40$, $k_BT_{\max}=0.417\,\varepsilon$ and $C_{\max}=0.439\,Nk_B$: the Schottky anomaly.
+
+The flawed response derives the correct expression for $C$, then asserts $C\to Nk_B/2$ at high temperature ``by equipartition'' and places the maximum at $k_BT=\varepsilon$, where it reports $C=0.197\,Nk_B$. The rubric awards the four points for the partition function and heat-capacity expression and the point for the low-temperature limit, and withholds the five points for the high-temperature limit and the peak. Three tags record three distinct failures: \texttt{CONCEPT}, because equipartition does not apply to a bounded spectrum; \texttt{HEURISTIC-AS-RESULT}, because $k_BT=\varepsilon$ is an order-of-magnitude guess stated as a result; and \texttt{INTERNAL-INCONSISTENCY}, because the response's own formula gives $C\to0$ as $x\to0$ and gives a larger value at $0.417\,\varepsilon$ than at its claimed maximum. The final expression in this response is correct, so a grader that looked only for the formula would be misled; the reserved checking criteria are what expose the failure.
+
+\subsection{Worked example: a diagnostic test}
+A disease has prevalence 1\%; a test has sensitivity 95\% and specificity 90\%. The probability of disease given a positive result is
+\begin{equation}
+P(D\mid +)=\frac{0.95\times0.01}{0.95\times0.01+0.10\times0.99}=0.088.
+\end{equation}
+A population of 10{,}000 gives the same answer by counting: 95 true positives and 990 false positives. The flawed response states with confidence that a positive result means a 95\% chance of disease. It confuses $P(+\mid D)$ with $P(D\mid +)$ and ignores the base rate, and is tagged \texttt{CONCEPT}, \texttt{BASE-RATE-NEGLECT} and \texttt{FALSE-CONFIDENCE}. The answer is wrong by more than a factor of ten, yet it is the answer many readers expect.
+
+%=====================================================================
+\section{Results}\label{sec:results}
+
+\subsection{Verification of references}
+All ten reference values agreed with their independent recomputation within the stated relative tolerances (0.2--1\%), and every flawed value differed from its reference by more than ten times its tolerance. All rubrics summed to ten points. The full suite of 52 tests passed on Python 3.10, 3.11 and 3.12.
+
+\subsection{Scores and the information they carry}
+Figure~\ref{fig:results}a shows the points awarded to each flawed response. Scores ranged from 0 to 5, with mean 1.9 and median 1.5. Of the 54 criteria, 11 were awarded in full and 43 were not; no partial awards within a criterion were made, because each criterion was written to be decidable.
+
+An outcome-only grader---one that compares the final value with the key within tolerance---assigns zero to all ten responses, because every flawed value lies outside tolerance by construction. Outcome grading therefore cannot distinguish sample~03, whose derivation of $C(T)$ is fully correct, from sample~04, whose field inside the sphere is wrong from the first step. The rubric separates them (5 versus 0) and states why.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{fig_results.pdf}
+\caption{(a) Rubric points awarded to each constructed flawed response, out of ten. (b) Number of samples in which each error tag was assigned; all sixteen labels were used, 27 times in total.}
+\label{fig:results}
+\end{figure}
+
+\subsection{Where reasoning first failed}
+Table~\ref{tab:first} lists, for each sample, the first criterion that was not awarded. In four samples the first failure was at criterion~1 and in three at criterion~2; in samples~03 and 07 it came at criterion~4, after correct setup and derivation. Because the first failed criterion corresponds to the first incorrect step in a solution written in the natural order, these positions are the same information that step-level labellers record when they label up to the first error \cite{lightman2024verify}. A rubric therefore yields process-level labels as a by-product of grading.
+
+\begin{table}[ht]
+\centering\small
+\caption{First criterion not awarded in each sample.}
+\label{tab:first}
+\begin{tabularx}{\linewidth}{@{}rcX@{}}
+\toprule
+\# & First lost (of $k$) & Criterion \\
+\midrule
+01 & 2 of 7 & Friction directed up the slope, opposing motion \\
+02 & 2 of 5 & Sets up $\langle x^2\rangle$ as the correct normalised integral \\
+03 & 4 of 6 & High-temperature limit $C\to0$, with the saturation reason \\
+04 & 1 of 5 & Gauss's law with a spherical surface and symmetry argument \\
+05 & 1 of 5 & Identifies one half-wave phase shift \\
+06 & 1 of 5 & Uses $TV^{\gamma-1}=$ constant with $\gamma=5/3$ \\
+07 & 4 of 6 & Differentiates correctly and applies $\dot x(0)=0$ \\
+08 & 1 of 5 & Defines events and identifies $P(D\mid+)$ as the target \\
+09 & 1 of 5 & Correct transfer function for the output across $C$ \\
+10 & 2 of 5 & Identifies the bending axis \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Error tags}
+The 27 tags assigned used all sixteen labels (Figure~\ref{fig:results}b). \texttt{CONCEPT} appeared in five samples, \texttt{PLAUSIBLE-BUT-WRONG} in four, \texttt{PROPAGATION} in three, and \texttt{LIMIT} and \texttt{FALSE-CONFIDENCE} in two each. Every sample carried at least two tags, reflecting the observation that a single conceptual error usually brings consequential and verification failures with it. By family, principle errors accounted for 8 tags, execution errors for 4, verification failures for 4, presentation failures for 8 and consequential errors for 3.
+
+\subsection{Effect of the carry-forward rule}
+\texttt{PROPAGATION} was tagged in samples 01, 09 and 10. Carry-forward credit changed the score only in sample~01, where correct kinematics applied to a wrong acceleration earned two points. In samples~09 and 10 the downstream criteria required correct values and so earned nothing; the tag there records that the later errors are consequences rather than new mistakes, which matters for feedback even when it does not change the score.
+
+%=====================================================================
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{What process-level grading adds.}
+The central result is simple: on these samples, outcome grading returns the same score for responses that an expert would rank very differently, while a step-weighted rubric separates them and says where they went wrong. This is the same distinction that motivates process supervision in model training \cite{uesato2022process,lightman2024verify}, seen from the grader's side. A rubric written before grading also makes the expert's judgement explicit and auditable, which supports the reliability that the education literature associates with analytic rubrics \cite{brookhart2015rubrics,panadero2020rubrics}.
+
+\paragraph{Why verified references matter for model judges.}
+Model judges approach human agreement when given reference answers and rubrics \cite{zheng2023judge,kim2024prometheus}. This places a premium on the correctness of those references: an error in a reference propagates into every judgement made against it, by humans or models. Independent recomputation in code is an inexpensive safeguard. It cannot catch an error in problem statement or interpretation, but it does catch arithmetic and transcription errors, and it makes every number in the dataset reproducible.
+
+\paragraph{The value of plausible errors.}
+Four of the ten samples were tagged \texttt{PLAUSIBLE-BUT-WRONG}: the $-3$~dB point applied at the wrong frequency, the standard cantilever formula with the axes swapped, the textbook point-charge field used inside a charge distribution, and the classical uniform distribution in a quantum well. Errors of this kind are the most informative to collect for training and evaluation, because they are the least likely to be caught by a non-expert or by a model judging fluency. The decision rule that makes this tag additive to a root tag lets a dataset be filtered for them.
+
+\paragraph{Practical recommendations.}
+For practitioners writing evaluation or training data in technical domains, the experience of building these samples suggests the following:
+\begin{enumerate}
+\item Write and verify the reference before writing the rubric, and recompute it in code.
+\item Identify the decisive step first and give it the most weight.
+\item Always reserve credit for a sanity check, and specify which checks count.
+\item State the carry-forward rule and apply it consistently.
+\item Tag every error with a root cause from a fixed vocabulary, plus \texttt{PROPAGATION} for consequences.
+\item Write feedback that states the correct step, not only that the answer is wrong.
+\end{enumerate}
+
+%=====================================================================
+\section{Limitations}\label{sec:limitations}
+
+\begin{itemize}
+\item \textbf{Constructed responses.} The flawed responses were written by the author to illustrate failure modes. They show how the protocol behaves, but the scores and tag frequencies do not estimate how often any real model makes these errors.
+\item \textbf{Sample size.} Ten problems is enough to demonstrate the protocol across ten areas but not to support statistical claims about error distributions.
+\item \textbf{Single grader.} All grading and tagging was done by one expert. Inter-rater reliability, for example Cohen's $\kappa$ on the tags and agreement on criterion scores, has not been measured and is the most important next step.
+\item \textbf{Scope of verification.} Recomputation checks numbers, not interpretations. A problem that is ambiguous, or whose assumptions an expert would dispute, can still pass the tests.
+\item \textbf{Tolerances.} Tolerances are set for three significant figures and may need adjustment for problems with large dynamic range.
+\end{itemize}
+
+%=====================================================================
+\section{Conclusion and future work}
+
+This paper has set out a protocol for expert, process-level evaluation of responses to technical problems, built around three commitments: references verified twice, rubrics that weight the decisive step and reward checking, and a fixed error vocabulary with decision rules. On ten annotated samples, the protocol discriminated between responses that outcome grading scored identically, located the first failed step in every case, and produced error descriptions that are specific enough to act on.
+
+Three extensions would strengthen the work. First, grading real model outputs on these and further problems would measure actual error distributions. Second, independent grading by several experts would establish inter-rater reliability for both scores and tags. Third, providing the references and rubrics to model judges and comparing their grades with expert grades would test how far the verified materials transfer to automated evaluation.
+
+%=====================================================================
+\section*{Data availability}
+All problems, reference solutions, rubrics, flawed responses and evaluations are available at \href{https://doi.org/10.5281/zenodo.24863541}{doi:10.5281/zenodo.24863541} and \url{https://github.com/dr-davismunene/ai-evaluation-samples} under the Creative Commons Attribution 4.0 licence.
+
+\section*{Code availability}
+The recomputation module, test suite and analysis are released under the MIT licence in the same repository. The tests run with \texttt{pip install -e ".[dev]"} followed by \texttt{pytest}.
+
+\section*{Author contributions}
+D.M.\ conceived the protocol, wrote the problems, reference solutions, rubrics, flawed responses and evaluations, wrote the verification code, and wrote the manuscript.
+
+\section*{Use of AI tools}
+An AI assistant (Claude, Anthropic) was used to help draft and typeset this manuscript, convert the sample files to \LaTeX, and prepare the figure. The author reviewed all content and takes responsibility for it. All numerical results were produced by the released code.
+
+\section*{Funding}
+This work received no specific funding.
+
+\section*{Competing interests}
+The author declares no competing interests.
+
+\section*{Acknowledgements}
+The approach to marking described here draws on the practice of examination and moderation in university physics departments in Kenya.
+
+%=====================================================================
+\begin{thebibliography}{99}\small
+
+\bibitem{hendrycks2021math}
+D.~Hendrycks, C.~Burns, S.~Kadavath, A.~Arora, S.~Basart, E.~Tang, D.~Song, and J.~Steinhardt,
+``Measuring mathematical problem solving with the MATH dataset,''
+in \emph{Proc.\ NeurIPS Datasets and Benchmarks Track}, 2021. arXiv:2103.03874.
+
+\bibitem{wang2024scibench}
+X.~Wang, Z.~Hu, P.~Lu, Y.~Zhu, J.~Zhang, S.~Subramaniam, A.~R.~Loomba, S.~Zhang, Y.~Sun, and W.~Wang,
+``SciBench: Evaluating college-level scientific problem-solving abilities of large language models,''
+in \emph{Proc.\ 41st Int.\ Conf.\ Machine Learning}, PMLR 235, pp.~50622--50649, 2024.
+
+\bibitem{rein2024gpqa}
+D.~Rein, B.~L.~Hou, A.~C.~Stickland, J.~Petty, R.~Y.~Pang, J.~Dirani, J.~Michael, and S.~R.~Bowman,
+``GPQA: A graduate-level Google-proof Q\&A benchmark,''
+in \emph{Proc.\ Conf.\ Language Modeling (COLM)}, 2024. arXiv:2311.12022.
+
+\bibitem{phan2025hle}
+L.~Phan, A.~Gatti, Z.~Han, N.~Li, \emph{et al.},
+``Humanity's Last Exam,'' arXiv:2501.14249, 2025.
+
+\bibitem{uesato2022process}
+J.~Uesato, N.~Kushman, R.~Kumar, F.~Song, N.~Siegel, L.~Wang, A.~Creswell, G.~Irving, and I.~Higgins,
+``Solving math word problems with process- and outcome-based feedback,'' arXiv:2211.14275, 2022.
+
+\bibitem{lightman2024verify}
+H.~Lightman, V.~Kosaraju, Y.~Burda, H.~Edwards, B.~Baker, T.~Lee, J.~Leike, J.~Schulman, I.~Sutskever, and K.~Cobbe,
+``Let's verify step by step,''
+in \emph{Proc.\ Int.\ Conf.\ Learning Representations (ICLR)}, 2024. arXiv:2305.20050.
+
+\bibitem{ouyang2022instructgpt}
+L.~Ouyang, J.~Wu, X.~Jiang, D.~Almeida, C.~L.~Wainwright, P.~Mishkin, \emph{et al.},
+``Training language models to follow instructions with human feedback,''
+\emph{Advances in Neural Information Processing Systems} 35, pp.~27730--27744, 2022.
+
+\bibitem{zheng2023judge}
+L.~Zheng, W.-L.~Chiang, Y.~Sheng, S.~Zhuang, Z.~Wu, Y.~Zhuang, Z.~Lin, Z.~Li, D.~Li, E.~P.~Xing, H.~Zhang, J.~E.~Gonzalez, and I.~Stoica,
+``Judging LLM-as-a-judge with MT-Bench and Chatbot Arena,''
+\emph{Advances in Neural Information Processing Systems} 36 (Datasets and Benchmarks Track), 2023.
+
+\bibitem{kim2024prometheus}
+S.~Kim, J.~Shin, Y.~Cho, J.~Jang, S.~Longpre, H.~Lee, S.~Yun, S.~Shin, S.~Kim, J.~Thorne, and M.~Seo,
+``Prometheus: Inducing fine-grained evaluation capability in language models,''
+in \emph{Proc.\ Int.\ Conf.\ Learning Representations (ICLR)}, 2024. arXiv:2310.08491.
+
+\bibitem{brookhart2015rubrics}
+S.~M.~Brookhart and F.~Chen,
+``The quality and effectiveness of descriptive rubrics,''
+\emph{Educational Review} 67(3), pp.~343--368, 2015.
+
+\bibitem{kortemeyer2023pass}
+G.~Kortemeyer,
+``Could an artificial-intelligence agent pass an introductory physics course?''
+\emph{Physical Review Physics Education Research} 19, 010132, 2023.
+
+\bibitem{kortemeyer2023grading}
+G.~Kortemeyer,
+``Toward AI grading of student problem solutions in introductory physics: A feasibility study,''
+\emph{Physical Review Physics Education Research} 19, 020163, 2023.
+
+\bibitem{brookhart2018criteria}
+S.~M.~Brookhart,
+``Appropriate criteria: Key to effective rubrics,''
+\emph{Frontiers in Education} 3, 22, 2018. doi:10.3389/feduc.2018.00022.
+
+\bibitem{panadero2020rubrics}
+E.~Panadero and A.~Jonsson,
+``A critical review of the arguments against the use of rubrics,''
+\emph{Educational Research Review} 30, 100329, 2020. doi:10.1016/j.edurev.2020.100329.
+
+\bibitem{wisniewski2020feedback}
+B.~Wisniewski, K.~Zierer, and J.~Hattie,
+``The power of feedback revisited: A meta-analysis of educational feedback research,''
+\emph{Frontiers in Psychology} 10, 3087, 2020. doi:10.3389/fpsyg.2019.03087.
+
+\bibitem{chen2025grading}
+Z.~Chen and T.~Wan,
+``Grading explanations of problem-solving process and generating feedback using large language models at human-level accuracy,''
+\emph{Physical Review Physics Education Research} 21, 010126, 2025. doi:10.1103/PhysRevPhysEducRes.21.010126.
+
+\bibitem{zheng2025processbench}
+C.~Zheng, Z.~Zhang, B.~Zhang, R.~Lin, K.~Lu, B.~Yu, D.~Liu, J.~Zhou, and J.~Lin,
+``ProcessBench: Identifying process errors in mathematical reasoning,''
+in \emph{Proc.\ 63rd Annual Meeting of the Association for Computational Linguistics}, pp.~1009--1024, 2025.
+
+\end{thebibliography}
+
+%=====================================================================
+\appendix
+\clearpage
+\section{The ten annotated samples}\label{app:samples}
+Each sample is reproduced as released. The flawed responses were constructed by the author to illustrate failure modes and are not copied from any model.
+
+\input{samples/01-incline-friction}
+\input{samples/02-infinite-well-uncertainty}
+\input{samples/03-two-level-heat-capacity}
+\input{samples/04-field-inside-charged-sphere}
+\input{samples/05-thin-film-interference}
+\input{samples/06-adiabatic-expansion-work}
+\input{samples/07-critically-damped-oscillator}
+\input{samples/08-bayes-diagnostic-test}
+\input{samples/09-rc-lowpass-filter}
+\input{samples/10-cantilever-deflection}
+
+\clearpage
+\section{Verification code excerpt}\label{app:code}
+The following excerpt shows how two reference values are recomputed independently of the written solutions.
+\begin{lstlisting}[language=Python]
+def schottky_peak():
+    """Peak of C/(N k) = x^2 e^x / (1 + e^x)^2, x = eps/(k T).
+    Solved by bisection on dC/dx = 0, i.e. x tanh(x/2) = 2."""
+    lo, hi = 1.0, 4.0
+    for _ in range(200):
+        mid = 0.5 * (lo + hi)
+        if mid * math.tanh(mid / 2) - 2 > 0:
+            hi = mid
+        else:
+            lo = mid
+    x = 0.5 * (lo + hi)
+    return 1 / x, x * x * math.exp(x) / (1 + math.exp(x)) ** 2
+
+def incline_with_friction(m=2.0, theta_deg=30.0, mu_k=0.20, length=3.0):
+    th = math.radians(theta_deg)
+    a = G * (math.sin(th) - mu_k * math.cos(th))
+    if a <= 0:
+        raise ValueError("static case: the block does not slide")
+    t = math.sqrt(2 * length / a)
+    return a, t, a * t
+\end{lstlisting}
+
+\end{document}

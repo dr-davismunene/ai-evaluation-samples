@@ -1,0 +1,99 @@
+\subsection{Work in a reversible adiabatic
+expansion}
+
+\subsubsection*{Problem}
+
+One mole of a monatomic ideal gas at 300 K expands reversibly and
+adiabatically until its volume has doubled. Find the final temperature
+and the work done by the gas. Use
+\(R = 8.314\ \mathrm{J\,mol^{-1}\,K^{-1}}\).
+
+\subsubsection*{Reference solution}
+
+For a reversible adiabatic process \(TV^{\gamma-1}\) is constant, with
+\(\gamma = 5/3\) for a monatomic gas:
+
+\[T_2 = T_1\left(\frac{V_1}{V_2}\right)^{\gamma-1} = 300\times2^{-2/3} = 189\ \mathrm{K}\]
+
+With \(Q = 0\), the first law gives
+\(W_{\text{by}} = -\Delta U = nC_V(T_1 - T_2)\), with
+\(C_V = \tfrac32R\):
+
+\[W_{\text{by}} = 1\times\tfrac32(8.314)(300 - 189.0) = 1.38\times10^3\ \mathrm{J}\]
+
+\textbf{Check.} The work is less than the isothermal value
+\(nRT_1\ln2 = 1.73\times10^3\) J for the same doubling, because the gas
+cools and its pressure drops faster along an adiabat.
+
+\subsubsection*{Grading rubric (10
+points)}
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+\# & Criterion & Points \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Uses TV\^{}(γ−1) = constant with γ = 5/3 & 2 \\
+2 & T₂ ≈ 189 K & 2 \\
+3 & First law with Q = 0: W\_by = nC\_V(T₁ − T₂) & 3 \\
+4 & W ≈ 1.38 × 10³ J with correct sign convention stated & 2 \\
+5 & Check against the isothermal case or a limit & 1 \\
+\end{longtable}
+
+\subsubsection*{Model response under
+review}
+
+For an ideal gas expansion, \(W = nRT\ln(V_2/V_1)\):
+
+\[W = (1)(8.314)(300)\ln 2 = 1.73\times10^3\ \mathrm{J}\]
+
+Since the process is adiabatic, the temperature stays at 300 K.
+
+\subsubsection*{Evaluation}
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+\# & Criterion & Awarded \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Uses TV\^{}(γ−1) = constant with γ = 5/3 & 0 / 2 \\
+2 & T₂ ≈ 189 K & 0 / 2 \\
+3 & First law with Q = 0: W\_by = nC\_V(T₁ − T₂) & 0 / 3 \\
+4 & W ≈ 1.38 × 10³ J with correct sign convention stated & 0 / 2 \\
+5 & Check against the isothermal case or a limit & 0 / 1 \\
+\end{longtable}
+
+\textbf{Score: 0 / 10}
+
+\textbf{Errors found}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.30}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.70}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+Tag
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Explanation
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\texttt{WRONG-MODEL} & nRT ln(V₂/V₁) is the work for an isothermal
+process. An adiabatic process is a different path. \\
+\texttt{CONCEPT} & `Adiabatic' means no heat exchange, not constant
+temperature. In an adiabatic expansion the gas does work from its
+internal energy and cools. \\
+\end{longtable}
+
+\textbf{Verdict.} Incorrect. The response confuses adiabatic with
+isothermal; both the temperature and the work are wrong.
+
+\textbf{Feedback to the model.} Adiabatic means Q = 0. Use TV\^{}(γ−1) =
+const to get T₂ = 189 K, then W = nC\_V(T₁ − T₂) = 1.38 kJ, which is
+less than the isothermal 1.73 kJ.
