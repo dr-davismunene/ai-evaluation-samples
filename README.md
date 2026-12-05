@@ -1,6 +1,7 @@
 # AI Evaluation Samples
 
 [![tests](https://github.com/dr-davismunene/ai-evaluation-samples/actions/workflows/tests.yml/badge.svg)](https://github.com/dr-davismunene/ai-evaluation-samples/actions/workflows/tests.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24863541.svg)](https://doi.org/10.5281/zenodo.24863541)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)](pyproject.toml)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-green)](LICENSE)
 [![Content: CC BY 4.0](https://img.shields.io/badge/content-CC%20BY%204.0-lightgrey)](LICENSE-CONTENT.md)

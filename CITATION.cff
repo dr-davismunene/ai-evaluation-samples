@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use these samples, please cite them as below."
 title: "AI Evaluation Samples: expert problems, rubrics and graded model responses"
 version: 1.0.0
+doi: 10.5281/zenodo.24863541
 date-released: 2026-12-05
 license: CC-BY-4.0
 repository-code: "https://github.com/dr-davismunene/ai-evaluation-samples"
