@@ -28,7 +28,7 @@ $$f_c = \frac{1}{2\pi RC} = 1.59\ \mathrm{kHz}$$
 | 1 | Correct transfer function for output across C | 2 |
 | 2 | Distinguishes ω_c = 1/RC (rad/s) from f_c = 1/(2πRC) (Hz) | 3 |
 | 3 | f_c ≈ 1.59 kHz | 1 |
-| 4 | |H| at 10 kHz ≈ 0.157 | 2 |
+| 4 | Gain magnitude at 10 kHz ≈ 0.157 | 2 |
 | 5 | −16.1 dB, with a roll-off or asymptote check | 2 |
 
 ## 4. Model response under review
@@ -46,7 +46,7 @@ At 10 kHz we are exactly at cut-off, so the gain is $1/\sqrt2 = 0.707$, which is
 | 1 | Correct transfer function for output across C | 0 / 2 |
 | 2 | Distinguishes ω_c = 1/RC (rad/s) from f_c = 1/(2πRC) (Hz) | 0 / 3 |
 | 3 | f_c ≈ 1.59 kHz | 0 / 1 |
-| 4 | |H| at 10 kHz ≈ 0.157 | 0 / 2 |
+| 4 | Gain magnitude at 10 kHz ≈ 0.157 | 0 / 2 |
 | 5 | −16.1 dB, with a roll-off or asymptote check | 0 / 2 |
 
 **Score: 0 / 10**
